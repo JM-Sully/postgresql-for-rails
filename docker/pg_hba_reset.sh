@@ -3,17 +3,18 @@
 # Remove any existing file if exists
 rm -f pg_hba.conf
 
-echo "Getting IP address for db02..."
-ip_address=$(docker inspect -f '{{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}' db02)
-echo "$ip_address"
+echo "Getting subnet for rideshare-net..."
+subnet=$(docker network inspect \
+  -f '{{(index .IPAM.Config 0).Subnet}}' rideshare-net)
+echo "$subnet"
 
-entry="host    replication     replication_user $ip_address/32               md5"
+entry="host    replication    replication_user    $subnet    md5"
 
 echo "Generating pg_hba.conf file"
 cat <<EOF >> pg_hba.conf
 # TYPE  DATABASE        USER            ADDRESS                 METHOD
 # Replication
-$(echo "$entry")
+$entry
 local   all             all                                     trust
 # IPv4 local connections:
 host    all             all             127.0.0.1/32            trust

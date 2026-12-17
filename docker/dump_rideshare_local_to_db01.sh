@@ -48,5 +48,3 @@ PGPASSWORD=postgres psql -U postgres \
 #
 docker exec --user postgres -it db01 \
   psql -U owner -d rideshare_development
-
-# SELECT COUNT(*) FROM users; -- 20210

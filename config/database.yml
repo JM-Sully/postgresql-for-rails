@@ -8,25 +8,23 @@
 default: &default
   adapter: postgresql
   pool: <%= ENV.fetch("RAILS_MAX_THREADS") { 5 } %>
-  schema_search_path: rideshare
-  prepared_statements: false # enabled by default
-  advisory_locks: true # enabled by default
-  # Optional (PostgreSQL):
-  # checkout_timeout, read_timeout
+  variables:
+    statement_timeout: 5000
+
+development:
+  rideshare:
+    <<: *default
+    database: rideshare_development
+    url: <%= ENV['DATABASE_URL_PRIMARY'] %>
+    schema_search_path: rideshare
+  rideshare_replica:
+    <<: *default
+    database: rideshare_development
+    url: <%= ENV['DATABASE_URL_REPLICA'] %>
+    schema_search_path: rideshare
+    replica: true
+    database_tasks: false #default:true, false=physical https://guides.rubyonrails.org/active_record_multiple_databases.html#connecting-to-databases-without-managing-schema-and-migrations
 
 test:
   <<: *default
   url: postgresql://postgres:@localhost/rideshare_test
-
-development:
-  <<: *default
-  url: <%= ENV['DATABASE_URL'] %>
-  database: rideshare_development
-  variables:
-    # https://www.postgresql.org/docs/current/runtime-config-client.html
-    statement_timeout: 20000 # (in seconds, consider lowering to 5s for OLTP)
-    idle_in_transaction_session_timeout: 300000 # milliseconds
-    # Consider setting all these params:
-    # idle_timeout
-    # lock_timeout
-    # idle_session_timeout
